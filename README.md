@@ -11,6 +11,19 @@ The public demo is at [Render login](https://devops-gradebook.onrender.com/auth/
 Its [health endpoint](https://devops-gradebook.onrender.com/health) reports the
 deployed commit. Render uses memory, so records reset on restart. Use synthetic data.
 
+## How to use the documentation
+
+| Goal | Start here |
+|---|---|
+| Start Gradebook on your computer | [Local quick start](#quick-start-with-docker-compose) below |
+| Publish it on Render or roll back a release | [Deployment runbook](DEPLOYMENT.md) |
+| Inspect traffic, errors, latency, or alerts | [Monitoring runbook](MONITORING.md) |
+| Understand the components and storage choices | [Architecture](docs/architektur.md) |
+
+The commands in these documents use PowerShell. Run local commands from the
+repository root unless a step says otherwise. Each runbook states its starting
+conditions; you do not need to clone the project again when switching documents.
+
 ## Current capabilities
 
 - Pre-created lecturer and student accounts with password hashes and signed sessions.
@@ -68,9 +81,13 @@ Open `http://127.0.0.1:8000/auth/login` and use username `lecturer` or
 `student` with the corresponding password from .env. Successful login
 shows identity JSON at `/auth/me`. Revisit the login page to sign out.
 
-Open Prometheus at `http://127.0.0.1:9090/targets`. Grafana is at
-`http://127.0.0.1:3000`, with username `admin` and your Grafana password.
-Open Dashboards → Gradebook → Gradebook Overview.
+The app is now running with persistent PostgreSQL storage. The root URL `/`
+has no page; use `/auth/login` to sign in. Course and grade operations use the
+JSON API listed below.
+
+Compose also starts Prometheus and Grafana. Continue with the
+[monitoring checks](MONITORING.md#check-the-running-stack) to inspect the dashboard.
+Publishing on Render is a separate step described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 `docker compose down` preserves named volumes. The owner verified a grade
 of 5.25 before and after recreating the containers. Existing database and demo
@@ -79,8 +96,8 @@ rotate existing accounts. Git and Docker exclude the real .env.
 
 ### Where the database runs and stores data
 
-Compose starts a separate PostgreSQL 16 container named `db` alongside the
-`web` container. A locally installed PostgreSQL server or pgAdmin is optional.
+Compose starts PostgreSQL 16 in the `db` service alongside the
+Gradebook `web` service. A locally installed PostgreSQL server or pgAdmin is optional.
 This container database is separate from any PostgreSQL installation on your PC.
 
 On its first start with an empty volume, PostgreSQL creates the `gradebook`
@@ -97,6 +114,10 @@ To list the tables without changing them, run:
 ```powershell
 docker compose exec db psql -U gradebook -d gradebook -c '\dt public.*'
 ```
+
+The Compose service is named `db`; Docker generates its container name from
+the project and service names. Commands such as `docker compose exec db ...`
+use the service name, so you do not have to look up the generated container name.
 
 The named volume `gradebook-data` holds the database files independently of
 the container. Rebuilding the web image or running `docker compose down` and
