@@ -1,0 +1,24 @@
+Owner-supplied health responses and verification, 28 November 2026.
+Service: https://devops-gradebook.onrender.com
+
+Before rollback:
+status version
+------ -------
+ok     a76d3ce5ac29ddd18c3ef7d3f1604a6829d5f817
+
+After rollback to PR #19:
+status version
+------ -------
+ok     94d8de270b97e156b118bb54942bee189b34a302
+
+The owner confirmed login worked on the rollback.
+The owner then used Manual Deploy to deploy the latest commit and confirmed
+login worked again.
+
+After Manual Deploy of the latest commit:
+status version
+------ -------
+ok     a76d3ce5ac29ddd18c3ef7d3f1604a6829d5f817
+ready
+
+The final health SHA matches the pre-rollback revision, and readiness passed.

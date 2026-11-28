@@ -33,6 +33,13 @@ there is no need to recapture the same demonstration for each documentation
 update. These screenshots prove the demonstrated lint gate, not completion of
 Docker builds, security scans, or the other final-project requirements.
 
+## Render rollback exercise
+
+The [Render rollback transcript](render-rollback.txt) records the SHA change
+from PR #20 to PR #19. The owner verified login on the rollback and after
+manual redeployment. Health then reported the original PR #20 SHA again,
+and readiness passed.
+
 ## Week 7 Terraform lifecycle
 
 The [terminal transcript](terraform-lifecycle.txt) records the owner's run
@@ -89,3 +96,8 @@ After updating the package and rebuilding, the owner's policy scan reported
 zero findings. The full reports retain unfixed findings. Counts, policy,
 and three HIGH finding assessments are documented in
 [MONITORING.md](../../MONITORING.md#image-vulnerability-policy).
+
+## Final credential review
+
+The [history review](credential-review.md) records the search scope and zero
+matches for the checked credential formats and local secret values.

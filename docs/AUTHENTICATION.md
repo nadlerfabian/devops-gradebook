@@ -10,8 +10,8 @@ Flask puts the user's ID into a signed session cookie. On subsequent requests,
 the server retrieves the account and its role using that ID. The session cookie
 is signed to detect tampering and contains the ID and CSRF token.
 
-`/auth/me` shows the signed-in user's ID, username, and role. Future gradebook
-routes will use `g.user.id` as the actor ID. The repository still decides which
+`/auth/me` shows the signed-in user's ID, username, and role. Gradebook API
+routes use `g.user.id` as the actor ID. The repository decides which
 courses and grades that account may access. Sign out using the button on the
 login page, which clears the browser's session.
 

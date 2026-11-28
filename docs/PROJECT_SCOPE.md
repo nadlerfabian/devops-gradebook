@@ -1,17 +1,10 @@
 # Gradebook project scope
 
-Status: agreed MVP requirements; initial application foundation is in progress.
-The `/health` foundation passed local and GitHub checks, and the weighted-grade
-calculation was merged in PR #3. Validated user/course/assessment/enrollment/grade
-records were merged in PR #4. In-memory operations now enforce relationships,
-ownership, and student result access, with local checks passing according to
-the owner, and PR #5 was merged. The operational-endpoints branch adds a shared
-repository per Flask app, readiness checking, and HTTP metrics. The owner reports
-passing local quality checks and browser verification, and PR #6 was merged.
-The authentication branch adds hashed passwords, a login form, signed sessions,
-logout, and CSRF protection. The owner verified both roles and logout in the
-browser. Course/student HTTP APIs
-and database persistence are not yet implemented.
+Status: the agreed domain API and both storage backends are implemented.
+The owner verified login, course permissions, grading tests, PostgreSQL
+persistence, and the DevOps demonstrations. Login/logout have browser forms;
+other domain operations use the API. See the
+[final acceptance review](FINAL_ACCEPTANCE.md) for remaining submission checks.
 
 This project is a small web application for managing course grades, built for
 the FHGR CDS212 DevOps final project. The main deliverable is a reproducible
@@ -41,9 +34,8 @@ Example: project grade 5.0 at 40% and exam grade 4.0 at 60% give
 | View student grades and course averages | Students in own courses | Own results only |
 | View assessment weights | Own courses | Enrolled courses only |
 
-These permissions are agreed requirements, not yet implemented behavior.
-Access restrictions must be enforced by the server, including direct API
-requests, rather than only by hiding controls in the web interface.
+The repositories enforce these permissions for the authenticated API routes.
+Tests cover direct requests as well as repository operations.
 Each student account must be linked to its student record so that the server
 can enforce access to that student's own results.
 
