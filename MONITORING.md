@@ -1,26 +1,44 @@
 # Gradebook monitoring
 
-The local Compose stack runs web, PostgreSQL, Prometheus, and Grafana.
-Prometheus collects `web:8000/metrics` every five seconds. Grafana queries
-Prometheus at `http://prometheus:9090` through the Compose network.
-Dashboard and data-source provisioning files live under `monitoring/`.
+Use this runbook to check the local monitoring stack, interpret its panels,
+and investigate an alert. First complete the
+[README quick start](README.md#quick-start-with-docker-compose), including the
+Grafana password in `.env`. Keep that checkout and its existing settings.
+Run the commands below from its repository root.
 
-## Start and inspect
+This monitoring stack observes the local Compose application. It does not
+scrape the public Render service or the kind cluster. Prometheus collects
+`web:8000/metrics` every five seconds. Grafana queries Prometheus at
+`http://prometheus:9090` through the Compose network. Dashboard, data-source,
+and alert provisioning files live under `monitoring/`.
 
-Add `GRADEBOOK_GRAFANA_PASSWORD` to your existing local `.env`, with a
-password chosen for the Grafana admin account. Keep the existing database
-and demo account values. Then run from the repository root:
+## Check the running stack
 
 ```powershell
-docker compose config --quiet
-docker compose up --build --wait
 docker compose ps
 ```
 
-Open `http://127.0.0.1:9090/targets` and check that the `gradebook` target
-is UP. Open `http://127.0.0.1:3000`, sign in as `admin` with the password
-from `.env`, and open the Gradebook folder's Gradebook Overview dashboard.
-Allow at least two scrapes before interpreting rate panels.
+The output should list web, db, prometheus, and grafana as running, with web
+and db healthy. If monitoring was stopped or its containers were removed, run:
+
+```powershell
+docker compose up -d --wait prometheus grafana
+```
+
+This starts the monitoring services and their dependencies using the existing
+settings and volumes. For initial setup or an application rebuild, use the README.
+
+1. Open [Prometheus targets](http://127.0.0.1:9090/targets). The `gradebook`
+   target should be UP, meaning its latest metrics scrape succeeded.
+2. Open [Grafana](http://127.0.0.1:3000) and sign in as `admin` with
+   `GRADEBOOK_GRAFANA_PASSWORD` from your original `.env` setup.
+3. Open Dashboards → Gradebook → Gradebook Overview and select Last 15 minutes.
+4. Generate traffic using the command under [metrics and panels](#metrics-and-panels).
+   Allow about a minute for the rate window to populate, then check for a
+   visible request-rate increase, latency data, and 0% server errors.
+
+If a page does not load, check `docker compose logs --tail 100 prometheus grafana`.
+If the target is DOWN, follow [respond to an alert](#respond-to-an-alert).
 
 The named volumes preserve Prometheus history and Grafana configuration.
 Grafana's admin password setting initializes the account on first startup.
@@ -77,8 +95,8 @@ reflect the histogram's first bucket, rather than precise stopwatch readings.
 The screenshot captured Grafana's automatic error-ratio axis scaling to
 10,000% despite the series remaining zero. The dashboard now fixes that axis
 to the valid 0–100% ratio range and uses short series labels.
-The following sections define initial thresholds and objectives for the demo.
-Vulnerability scanning follows in a separate change.
+The following sections document alert thresholds, proposed service objectives,
+and the image vulnerability policy already enforced in CI.
 
 ## Alert rules
 
@@ -96,15 +114,18 @@ an additional project-specific symptom alert. Its threshold is an initial
 demo setting with headroom above the observed roughly 5 ms histogram estimate.
 It should be reassessed with representative traffic.
 
-To validate rules before restarting Prometheus:
+To check the syntax of the rules mounted in a running Prometheus container:
 
 ```powershell
 docker compose exec prometheus promtool check rules /etc/prometheus/alert.rules.yml
 ```
 
-After adding the rule-file mount, first recreate the Prometheus service with
-`docker compose up -d prometheus`. Open `http://127.0.0.1:9090/alerts`.
-Stop the web service with `docker compose stop web`. GradebookDown should
+After editing the rule file, validate it and run
+`docker compose restart prometheus` to load the change. Open
+[Prometheus alerts](http://127.0.0.1:9090/alerts) and check the rule states.
+
+For an optional local outage exercise, stop the web service with
+`docker compose stop web`. GradebookDown should
 become Pending after a failed scrape and Firing after one sustained minute.
 Capture a screenshot, then recover with `docker compose start web`. Check
 that the target is UP and the alert returns to Inactive.
@@ -180,9 +201,13 @@ gate means this policy passed at scan time. Findings depend on the image
 contents and the vulnerability database used for that scan. The downstream
 Render workflow runs only after the complete CI workflow succeeds.
 
-The local procedure exports the image to an ignored scratch directory.
-Trivy reads that archive through a read-only mount. It writes JSON evidence
-into `docs/evidence` and caches its database in a Docker volume.
+To inspect a current CI scan, open GitHub Actions → CI → Container build.
+Read the vulnerability gate's log and download the `trivy-image-report`
+artifact for the full report. Unfixed findings can remain even when the gate passes.
+
+The archived local evidence was produced by exporting the image to an ignored
+scratch directory and mounting the archive read-only into Trivy. Its reports
+are saved under `docs/evidence`; the scanner database used a Docker volume.
 Review the report before updating dependencies or accepting findings.
 Record the three most severe actual findings with package, installed version,
 fixed version if available, and exploitability in this application's context.

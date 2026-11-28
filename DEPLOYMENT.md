@@ -1,25 +1,24 @@
 # Gradebook deployment runbook
 
-The project owner manages the GitHub repository and the Render service. Use a
-GitHub account with repository access, a Render account that can connect to
-that repository, Git, Python 3.12, and Docker Desktop for local image checks.
-Check the tools with `git --version`, `python --version`, and `docker version`.
+Use this runbook to publish Gradebook on Render, verify a release, and
+recover from deployment failures. For cloning, local settings, and Compose
+startup, first follow the [README quick start](README.md#quick-start-with-docker-compose).
+Local monitoring is covered separately in [MONITORING.md](MONITORING.md).
 
-## Run locally
+## Starting conditions
 
-```powershell
-git clone https://github.com/nadlerfabian/devops-gradebook.git
-cd devops-gradebook
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m flask --app wsgi run --port 8000
-```
+- You control the GitHub repository and can configure Actions secrets and variables.
+- Your Render account can connect to that repository.
+- The application, `Dockerfile`, `render.yaml`, and workflows are committed on `main`.
+- Required CI checks pass before merging a change.
 
-In a separate terminal, run `Invoke-RestMethod http://127.0.0.1:8000/health`.
-The default response has status `ok` and version `0.0.0-dev`. The
-[Compose instructions](README.md#local-docker-compose-stack) cover local
-PostgreSQL, and the [login guide](docs/AUTHENTICATION.md) covers demo accounts.
+The instructions below name the existing `nadlerfabian/devops-gradebook`
+repository and service. For your own deployment, substitute your repository
+and use the public URL assigned by Render. Render builds the Docker image;
+a local Python environment or running Compose stack is not needed for that build.
+
+For a new service, complete the two setup sections below once. For an existing
+configured service, go straight to [release an update](#release-an-update).
 
 ## First Render deployment
 
@@ -36,17 +35,25 @@ PostgreSQL, and the [login guide](docs/AUTHENTICATION.md) covers demo accounts.
 6. Confirm service auto-deploy is Off. Disable Blueprint Auto Sync after
    provisioning so later Blueprint changes are applied deliberately.
 
-## Deploy after CI
+## Configure automatic deployment once
 
 1. In the Render web service settings, copy the Deploy Hook URL.
 2. In GitHub **Settings → Secrets and variables → Actions**, save the hook as
    the repository secret `RENDER_DEPLOY_HOOK`. Save the public HTTPS service
    URL as the repository variable `APP_URL`.
-3. Merge the deployment workflow through a green pull request. The first
-   automatic deploy starts after the resulting push to `main` passes CI.
-4. Open the **Deploy to Render** run in GitHub Actions. Confirm that it
-   requests the tested commit and reports that the same commit is live and
-   ready. In Render, confirm the deploy event and matching SHA.
+3. Confirm `.github/workflows/cd.yml` is present on `main`. Keep Render's
+   service auto-deploy Off so the GitHub workflow controls when a deploy starts.
+4. Follow the release procedure below to verify the complete pipeline.
+
+## Release an update
+
+1. Push your change on a feature branch and open a PR targeting `main`.
+2. Review the diff and document what changed, why, and how it was checked.
+3. Wait for all required CI checks to pass, then merge the PR.
+4. In GitHub Actions, wait for the resulting **CI** push run on `main` to pass.
+5. Open the subsequent **Deploy to Render** run. It must report that the tested
+   commit is live and ready. In Render, check the deploy event and matching SHA.
+6. Run the [deployment verification](#verify-a-deployment) below.
 
 The workflow ignores PR runs and failed CI runs. If a newer commit is already
 on `main`, it skips the older revision. Render rebuilds the tested commit
@@ -80,10 +87,11 @@ current startup command uses Gunicorn's default error log level.
 
 ## Verify a deployment
 
-Replace the sample hostname with the service URL.
+For the existing project, run the commands below. For a separate deployment,
+replace the URL with the one assigned to your service.
 
 ```powershell
-$base = 'https://your-service.onrender.com'
+$base = 'https://devops-gradebook.onrender.com'
 Invoke-RestMethod "$base/health"
 Invoke-RestMethod "$base/ready"
 ```
@@ -92,6 +100,19 @@ Expect HTTP 200 from both endpoints, status `ok` from `/health`, and status
 `ready` from `/ready`. Compare the version with the commit shown in Render.
 Open `/auth/login` and verify a synthetic account can sign in. Save the
 health response with the public URL visible for course evidence.
+
+## Investigate an unhealthy deployment
+
+1. Request `/health` and `/ready` using the commands above. If Render is waking
+   from idle, wait for the service to become live and retry.
+2. If `/health` fails, inspect the latest Render deploy and runtime logs for
+   startup failures. Check the corresponding GitHub CI and deployment runs.
+3. If `/health` succeeds but `/ready` returns 503, the process is running but
+   its storage check failed. Inspect runtime logs and the configured storage
+   mode. With `DATABASE_URL` set, verify that the database is available and the
+   connection settings are correct; avoid copying credentials into an issue.
+4. If a recent release caused the failure, use the rollback procedure below.
+5. Repeat health, readiness, SHA, and login checks after recovery.
 
 ## Rollback and diagnosis
 
