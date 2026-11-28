@@ -1,11 +1,9 @@
 # Gradebook data model
 
-The records in `app/models.py` define the shape of the app's data. The models
-were merged in PR #4 after the owner reported green CI. In-memory storage is
-now implemented in `app/repository.py`. The owner reports that local lint,
-formatting, and coverage-enabled tests passed, and PR #5 was merged.
-The operational-endpoints branch connects storage to Flask readiness checking;
-the authentication branch adds sessions. Gradebook HTTP routes are planned.
+The records in `app/models.py` define the shape of the app's data. The memory
+and PostgreSQL repositories implement relationships and permissions behind
+the course and grade APIs. Login identifies the account through a signed
+session. PostgreSQL table definitions are in `app/schema.sql`.
 
 ## Records and identifiers
 
@@ -89,7 +87,7 @@ password hash; it does not itself hash passwords or expose public registration.
 and repository tests use placeholder hashes, not usable credentials.
 
 Operations take an `actor_id`. Authentication loads the account identified by
-the signed session into `g.user`. Future gradebook routes must use
+the signed session into `g.user`. Gradebook routes use
 `login_required` and `g.user.id`,
 keeping repository access checks. `/auth/me` returns ID, username, and role.
 
