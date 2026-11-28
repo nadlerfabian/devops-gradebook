@@ -1,0 +1,28 @@
+Owner-supplied output, 28 November 2026.
+Local prompts and optional empty columns omitted.
+
+kubectl --context kind-gradebook -n gradebook rollout undo deployment/gradebook
+deployment.apps/gradebook rolled back
+
+kubectl --context kind-gradebook -n gradebook rollout status deployment/gradebook --timeout=180s
+deployment "gradebook" successfully rolled out
+
+kubectl --context kind-gradebook -n gradebook get pods -o wide
+NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE
+gradebook-55dc7dbbcd-jj2lr     1/1     Running   0          38s   10.244.1.5   gradebook-worker2
+gradebook-55dc7dbbcd-kprnw     1/1     Running   0          27s   10.244.2.7   gradebook-worker
+gradebook-55dc7dbbcd-zmhwm     1/1     Running   0          49s   10.244.1.4   gradebook-worker2
+
+Invoke-RestMethod http://127.0.0.1:30080/health
+status version
+------ -------
+ok     k8s-v1
+
+kubectl --context kind-gradebook apply -f k8s/manifests/
+configmap/gradebook-config unchanged
+deployment.apps/gradebook configured
+namespace/gradebook unchanged
+service/gradebook unchanged
+
+The undo command warned that it does not update the last-applied annotation.
+The base manifests were reapplied after verification to synchronize desired state.

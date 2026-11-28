@@ -43,3 +43,20 @@ on 8 November 2026. The local checkout path was removed from the prompts.
 - The health endpoint returned status `ok` and version `terraform-local`.
 - A second plan reported no changes.
 - Destroy reported one resource destroyed.
+
+## Week 8 self-healing and scaling
+
+The [owner's terminal output](k8s-scale.txt) records a replacement Pod after
+deletion and a successful scale to three ready Pods across both workers.
+This is an excerpt of the pasted output with local prompts omitted.
+
+## Week 8 rolling update
+
+The [rollout excerpt](k8s-rollout.txt) records successful replacement of three
+replicas and a health response reporting `k8s-v2`. The owner's
+[HTTP transcript](k8s-rollout-http.txt) contains 120 requests from 15:23:32
+to 15:25:35 on 28 November 2026 (UTC+01:00). All returned HTTP 200 with curl
+exit code 0 during the owner's rollout check.
+
+The [rollback excerpt](k8s-rollback.txt) records restoration of `k8s-v1`,
+three healthy replicas, and reapplication of the base manifests.

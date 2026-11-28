@@ -11,8 +11,8 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN groupadd --system gradebook \
-    && useradd --system --gid gradebook gradebook
+RUN groupadd --system --gid 10001 gradebook \
+    && useradd --system --uid 10001 --gid gradebook gradebook
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY app ./app

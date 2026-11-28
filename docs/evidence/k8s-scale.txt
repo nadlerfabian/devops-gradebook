@@ -1,0 +1,23 @@
+Owner-supplied terminal output, 28 November 2026.
+Local prompts omitted.
+
+After deleting gradebook-55dc7dbbcd-vf655:
+
+Waiting for deployment "gradebook" rollout to finish: 1 of 2 updated replicas are available...
+deployment "gradebook" successfully rolled out
+NAME                         READY   STATUS    RESTARTS   AGE    IP           NODE
+gradebook-55dc7dbbcd-gcf9r     1/1     Running   0          11s    10.244.2.3   gradebook-worker
+gradebook-55dc7dbbcd-wqgqr     1/1     Running   0          5m2s   10.244.1.2   gradebook-worker2
+
+kubectl --context kind-gradebook -n gradebook scale deployment/gradebook --replicas=3
+kubectl --context kind-gradebook -n gradebook rollout status deployment/gradebook --timeout=180s
+kubectl --context kind-gradebook -n gradebook get pods -o wide
+
+deployment.apps/gradebook scaled
+Waiting for deployment "gradebook" rollout to finish: 2 of 3 updated replicas are available...
+Waiting for deployment "gradebook" rollout to finish: 2 of 3 updated replicas are available...
+deployment "gradebook" successfully rolled out
+NAME                         READY   STATUS    RESTARTS   AGE     IP           NODE
+gradebook-55dc7dbbcd-975b6     1/1     Running   0          11s     10.244.2.4   gradebook-worker
+gradebook-55dc7dbbcd-gcf9r     1/1     Running   0          30s     10.244.2.3   gradebook-worker
+gradebook-55dc7dbbcd-wqgqr     1/1     Running   0          5m21s   10.244.1.2   gradebook-worker2
