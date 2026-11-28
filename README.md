@@ -236,6 +236,8 @@ and starts it to verify `/health`. The smoke test uses in-memory storage.
 
 ## Documentation and workflow
 
+- [Local Prometheus and Grafana monitoring](MONITORING.md)
+
 - [Render deployment and rollback runbook](DEPLOYMENT.md)
 - [Local Terraform container setup](terraform/README.md)
 - [Kubernetes deployment and verification](k8s/README.md)
@@ -270,7 +272,8 @@ tests, the Dockerfile and Compose configuration, and the GitHub Actions
 workflow for linting, tests, coverage, and the container build. It also drafted
 the Render Blueprint, deployment runbook, and GitHub Actions deployment
 workflow, plus the local Terraform container configuration and Kubernetes
-manifests and instructions. The owner
+manifests and instructions, as well as the monitoring configuration and
+provisioned dashboard. The owner
 provisioned the first Render service and captured the
 public health response.
 

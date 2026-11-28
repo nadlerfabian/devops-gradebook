@@ -1,0 +1,52 @@
+groups:
+  - name: gradebook
+    rules:
+      - alert: GradebookDown
+        expr: up{job="gradebook"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Gradebook metrics target is unreachable
+          description: Prometheus has been unable to scrape Gradebook for one minute.
+          runbook_url: https://github.com/nadlerfabian/devops-gradebook/blob/main/MONITORING.md#respond-to-an-alert
+
+      - alert: GradebookHighErrorRate
+        expr: |
+          sum(rate(flask_http_request_total{job="gradebook",status=~"5.."}[5m]))
+          / sum(rate(flask_http_request_total{job="gradebook"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of Gradebook requests are returning server errors
+          description: The five-minute 5xx ratio has remained above 5% for five minutes.
+          runbook_url: https://github.com/nadlerfabian/devops-gradebook/blob/main/MONITORING.md#respond-to-an-alert
+
+      - alert: GradebookHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(flask_http_request_duration_seconds_bucket{job="gradebook"}[5m])
+          )) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Gradebook p95 request time exceeds one second
+          description: The five-minute p95 estimate has remained above one second for five minutes.
+          runbook_url: https://github.com/nadlerfabian/devops-gradebook/blob/main/MONITORING.md#respond-to-an-alert
+
+      - alert: GradebookSlowLoginPage
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(flask_http_request_duration_seconds_bucket{
+              job="gradebook",path="/auth/login",method="GET"
+            }[5m])
+          )) > 0.25
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Gradebook login page is slow to load
+          description: The five-minute login-page p95 has exceeded 250 milliseconds for two minutes.
+          runbook_url: https://github.com/nadlerfabian/devops-gradebook/blob/main/MONITORING.md#respond-to-an-alert
