@@ -11,3 +11,4 @@ docs
 .coverage*
 coverage.xml
 htmlcov
+.trivy

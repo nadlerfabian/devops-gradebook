@@ -76,3 +76,16 @@ reported `SUCCESS: 4 rules found`. The supplied
 for `web:8000`, with severity critical. The other three rules are inactive.
 The owner confirmed recovery after starting web again, with readiness passing,
 the target UP, and GradebookDown returning to Inactive.
+
+## Week 9 image scan and remediation
+
+- [Full before report](trivy-before.json)
+- [Initial blocking scan output](trivy-gate-before.txt)
+- [Full after report](trivy-after.json)
+- [Filesystem dependency report](trivy-filesystem.json)
+
+The initial policy scan found fixable HIGH CVE-2026-124851 in libzstd1.
+After updating the package and rebuilding, the owner's policy scan reported
+zero findings. The full reports retain unfixed findings. Counts, policy,
+and three HIGH finding assessments are documented in
+[MONITORING.md](../../MONITORING.md#image-vulnerability-policy).

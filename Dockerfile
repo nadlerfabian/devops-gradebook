@@ -11,7 +11,10 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN groupadd --system --gid 10001 gradebook \
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 gradebook \
     && useradd --system --uid 10001 --gid gradebook gradebook
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
