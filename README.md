@@ -238,6 +238,7 @@ and starts it to verify `/health`. The smoke test uses in-memory storage.
 
 - [Render deployment and rollback runbook](DEPLOYMENT.md)
 - [Local Terraform container setup](terraform/README.md)
+- [Kubernetes deployment and verification](k8s/README.md)
 
 - [Project scope](docs/PROJECT_SCOPE.md)
 - [Data model and planned relationship rules](docs/DATA_MODEL.md)
@@ -268,7 +269,8 @@ PostgreSQL storage, and operational endpoints. Its contributions include pytest
 tests, the Dockerfile and Compose configuration, and the GitHub Actions
 workflow for linting, tests, coverage, and the container build. It also drafted
 the Render Blueprint, deployment runbook, and GitHub Actions deployment
-workflow, plus the local Terraform container configuration. The owner
+workflow, plus the local Terraform container configuration and Kubernetes
+manifests and instructions. The owner
 provisioned the first Render service and captured the
 public health response.
 
@@ -276,6 +278,8 @@ The project owner defines and reviews the scope and grading rules, reviews the
 changes, and performs the Git and GitHub steps. The owner ran the local tests
 against PostgreSQL 17, verified lecturer and student login in the browser,
 and demonstrated that a grade survives recreating both Compose containers.
+The owner also created the kind cluster, verified Pod replacement and scaling,
+and demonstrated a rolling update with continuous HTTP checks and a rollback.
 Codex explains the implementation and commands as the project progresses so
 the owner can explain the design decisions and reproduce the checks.
 

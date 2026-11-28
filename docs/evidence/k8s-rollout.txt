@@ -1,0 +1,21 @@
+Owner-reported rollout output, 28 November 2026.
+Excerpt with repeated progress messages omitted.
+
+kubectl --context kind-gradebook -n gradebook patch deployment gradebook --type strategic --patch-file k8s/rollout/v2-patch.yaml
+deployment.apps/gradebook patched
+
+kubectl --context kind-gradebook -n gradebook rollout status deployment/gradebook --timeout=180s
+Waiting for deployment "gradebook" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "gradebook" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "gradebook" rollout to finish: 1 old replicas are pending termination...
+deployment "gradebook" successfully rolled out
+
+Invoke-RestMethod http://127.0.0.1:30080/health
+status version
+------ -------
+ok     k8s-v2
+
+The separate k8s-rollout-http.txt file records 120 HTTP requests.
+All recorded requests returned HTTP 200 with curl exit code 0.
+First request: 2026-11-28T15:23:32.5530246+01:00
+Last request:  2026-11-28T15:25:35.1864895+01:00

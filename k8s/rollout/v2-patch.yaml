@@ -1,0 +1,9 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: gradebook
+          image: gradebook:k8s-v2
+          env:
+            - name: APP_VERSION
+              value: k8s-v2
