@@ -20,27 +20,33 @@ criteria that are separate from the final project.
 | Kubernetes | Manifests and scale/rollout/rollback transcripts | Three ready replicas and 120 successful rollout requests recorded |
 | Monitoring | Dashboard JSON, load screenshot, alert screenshot | Owner verified traffic response and alert recovery |
 | Security gate | Trivy before/after reports and CI workflow | One fixable HIGH finding remediated; full reports retain unfixed findings |
-| Architecture and decisions | C4 overview and two ADRs | Architecture added during this review; owner review pending |
+| Architecture and decisions | C4 overview and two ADRs | Owner reviewed the architecture and provisional self-assessment |
 
 ## Before final submission
 
 - [x] Owner confirmed the instructor's collaborator invitation.
 - [x] Owner confirmed current branch protection and required checks.
-- [ ] Review the architecture and the draft scores in `BEWERTUNG.md`.
+- [x] Owner reviewed the architecture and the draft scores in `BEWERTUNG.md`.
 - [x] Owner started an isolated fresh clone using README, confirmed startup,
       and removed the test stack afterward.
-- [ ] Record Terraform init/validate output and the invalid-port check if
-      retaining the corresponding weekly evidence claims.
+- [x] Record successful Terraform init/validate output in
+      [the validation transcript](evidence/terraform-validation.txt).
+- [x] Record Terraform's expected rejection of host port 80 in
+      [the validation transcript](evidence/terraform-validation.txt).
 - [x] Owner performed a Render rollback, verified the old SHA and login,
       and confirmed login after manual redeployment.
 - [x] Restored Render health SHA matches the original commit and readiness passed.
 - [x] Perform a bounded credential-pattern and local-secret-value review of
       reachable text history. Scope and results are in
       [the review record](evidence/credential-review.md).
-- [ ] Recheck the final main CI and automatic deploy, then retain the matching
+- [x] Recheck the final main CI and automatic deploy, then retain the matching
       live SHA and public health response.
-- [ ] Recheck Kubernetes readiness and the live monitoring dashboard.
-- [ ] Finalize the self-assessment with the owner.
+- [x] Recheck Kubernetes rollout, three ready Pods, health, and readiness;
+      see [the final check](evidence/k8s-final-check.txt).
+- [x] Owner rechecked monitoring after restarting the Compose monitoring
+      services and confirmed visible traffic and zero server errors.
+- [x] Owner accepted the provisional self-assessment; independent-reader
+      verification remains unrecorded and the documentation estimate stays 9/12.
 - [ ] Create and push an annotated `v1.0.0` tag on the accepted final commit.
 - [ ] Publish the GitHub release with public URL, capabilities, and limitations.
 
@@ -54,8 +60,8 @@ README documents isolation for a second checkout on the same machine.
 
 ## Scope and limitations
 
-The only current browser forms are login and logout. Course and grade actions
-use the API. A basic grade-entry/results UI is a separate possible change.
+The browser forms are login and logout. Course and grade actions use the API.
+The owner chose to keep this scope and focus on the DevOps submission.
 UI design is excluded from the course's grading rubric.
 
 Render and kind currently use memory. Their deployment evidence does not

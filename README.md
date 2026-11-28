@@ -77,6 +77,35 @@ of 5.25 before and after recreating the containers. Existing database and demo
 passwords remain unchanged when reusing that database. Editing .env does not
 rotate existing accounts. Git and Docker exclude the real .env.
 
+### Where the database runs and stores data
+
+Compose starts a separate PostgreSQL 16 container named `db` alongside the
+`web` container. A locally installed PostgreSQL server or pgAdmin is optional.
+This container database is separate from any PostgreSQL installation on your PC.
+
+On its first start with an empty volume, PostgreSQL creates the `gradebook`
+database and database user using `GRADEBOOK_DB_PASSWORD`. Compose supplies
+`DATABASE_URL` to the web container, which connects to `db:5432` over Docker's
+internal network. The database port is not published on Windows.
+
+At application startup, Gradebook creates any missing tables from
+`app/schema.sql` in the database's default `public` schema: `users`, `courses`,
+`assessments`, `enrollments`, and `grades`. Demo accounts are created if missing.
+For example, a saved grade is a row in `grades`; it is not stored in the image.
+To list the tables without changing them, run:
+
+```powershell
+docker compose exec db psql -U gradebook -d gradebook -c '\dt public.*'
+```
+
+The named volume `gradebook-data` holds the database files independently of
+the container. Rebuilding the web image or running `docker compose down` and
+starting again retains those files. `docker compose down -v` deletes the
+project's named volumes, including saved grades and monitoring data.
+
+The public Render demo and the kind demonstration use in-memory storage;
+they do not connect to this Compose database.
+
 ### Testing a second clone on the same computer
 
 Compose groups containers and volumes by project name, which defaults to the
