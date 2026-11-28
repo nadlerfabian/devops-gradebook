@@ -273,7 +273,7 @@ workflow for linting, tests, coverage, and the container build. It also drafted
 the Render Blueprint, deployment runbook, and GitHub Actions deployment
 workflow, plus the local Terraform container configuration and Kubernetes
 manifests and instructions, as well as the monitoring configuration and
-provisioned dashboard. The owner
+provisioned dashboard and Trivy image-scanning workflow. The owner
 provisioned the first Render service and captured the
 public health response.
 

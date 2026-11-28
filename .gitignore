@@ -18,6 +18,9 @@
 *.tfvars.json
 *.tfplan
 
+# Local exported images and Trivy scratch files
+.trivy/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

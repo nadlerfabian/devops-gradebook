@@ -166,3 +166,76 @@ alerts provide short-term diagnostics alongside these longer-window targets.
    release caused the issue, restore the known good version.
 5. Verify healthy endpoints, a successful scrape, and the alert's recovery.
    Record the cause and action in a GitHub issue.
+
+## Image vulnerability policy
+
+The required Container build job scans the built `gradebook:ci` image using
+Trivy 0.76.2. It first saves a complete JSON report as the
+`trivy-image-report` Actions artifact. A second scan fails the job on any
+HIGH or CRITICAL vulnerability for which a fixed version is available.
+This follows the course's fixable HIGH/CRITICAL example.
+
+Unfixed findings remain visible in the full report for review. A successful
+gate means this policy passed at scan time. Findings depend on the image
+contents and the vulnerability database used for that scan. The downstream
+Render workflow runs only after the complete CI workflow succeeds.
+
+The local procedure exports the image to an ignored scratch directory.
+Trivy reads that archive through a read-only mount. It writes JSON evidence
+into `docs/evidence` and caches its database in a Docker volume.
+Review the report before updating dependencies or accepting findings.
+Record the three most severe actual findings with package, installed version,
+fixed version if available, and exploitability in this application's context.
+
+### First scan and remediation
+
+The owner's [initial JSON report](docs/evidence/trivy-before.json) contains
+54 HIGH, 89 MEDIUM, 83 LOW, and 15 UNKNOWN package findings. These are
+package findings, so the same CVE can occur against several packages.
+The fixable HIGH/CRITICAL gate selected one finding:
+
+| Package | Finding | Installed | Fixed version |
+|---|---|---|---|
+| `libzstd1` | HIGH `CVE-2026-124851` | `1.5.7+dfsg-1` | `1.5.7+dfsg-1+deb13u1` |
+
+The issue can disclose uninitialized memory while decompressing specially
+crafted Zstandard data. Gradebook's current routes accept small JSON/form
+inputs. No application route explicitly processes Zstandard input, which
+reduces the apparent exposure in the current design. The available fix
+still warrants updating the inherited library.
+[Debian advisory](https://security-tracker.debian.org/tracker/CVE-2026-124851)
+
+The Dockerfile now refreshes the Debian package index and upgrades
+`libzstd1` from the distribution's configured repositories, then removes the
+package lists. CI also pulls the current Python base image during build.
+The owner's [post-fix JSON report](docs/evidence/trivy-after.json) contains
+53 HIGH, 89 MEDIUM, 83 LOW, and 15 UNKNOWN package findings. The libzstd1
+finding is absent, and no fixable HIGH/CRITICAL findings remain in the report.
+
+The owner's [filesystem report](docs/evidence/trivy-filesystem.json) scanned
+`requirements.txt` and reported zero vulnerabilities for the dependencies
+detected in that file. This result complements the scan of packages actually
+installed in the built image.
+
+### Review of three HIGH findings
+
+These findings have equal scanner severity. The first was selected for its
+available fix, and the next two illustrate the remaining operating-system
+findings. The applicability assessments below are inferences from the
+advisories and Gradebook's current behavior.
+
+| CVE and package | Installed version | Fixed version in Debian 13 at scan time | Assessment and action |
+|---|---|---|---|
+| CVE-2026-124851, libzstd1 | `1.5.7+dfsg-1` before remediation | `1.5.7+dfsg-1+deb13u1` | Malformed Zstandard decompression can disclose memory. Gradebook has no explicit Zstandard input route. Update the available library regardless; the finding disappeared after rebuilding. |
+| CVE-2026-76642, util-linux family | `2.41.5-0+deb13u1` | None reported | Privileged mount hooks can run after a helper fails. Gradebook runs as a non-root user and does not invoke mount helpers. Monitor Debian updates and retain the finding for review. |
+| CVE-2026-78408, util-linux family | `2.41.5-0+deb13u1` | None reported | A privileged `nsenter --join-cgroup` operation can leak cgroup authority. Gradebook does not perform privileged namespace entry. Monitor Debian updates; this scenario is outside the app's normal request flow. |
+
+The util-linux family findings occur against several binary packages,
+including bsdutils and util-linux, because Trivy associates them with their
+source package. Presence of a package alone does not prove that a vulnerable
+execution path is reachable through this app. Review these decisions when
+features, privileges, or available fixes change, and before final submission.
+
+Sources for the two remaining scenarios:
+[Debian CVE-2026-76642](https://security-tracker.debian.org/tracker/CVE-2026-76642)
+and [Debian CVE-2026-78408](https://security-tracker.debian.org/tracker/CVE-2026-78408).
