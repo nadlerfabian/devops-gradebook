@@ -51,6 +51,11 @@ on 8 November 2026. The local checkout path was removed from the prompts.
 - A second plan reported no changes.
 - Destroy reported one resource destroyed.
 
+The [validation transcript](terraform-validation.txt) records the owner's
+28 November 2026 checks: successful initialization with locked Docker provider
+4.6.0, successful configuration validation, and expected rejection of host
+port 80 by the variable validation rule.
+
 ## Week 8 self-healing and scaling
 
 The [owner's terminal output](k8s-scale.txt) records a replacement Pod after
@@ -68,12 +73,21 @@ exit code 0 during the owner's rollout check.
 The [rollback excerpt](k8s-rollback.txt) records restoration of `k8s-v1`,
 three healthy replicas, and reapplication of the base manifests.
 
+The [final acceptance recheck](k8s-final-check.txt) records three ready Pods
+across both workers with zero restarts, a completed rollout, and successful
+health and readiness responses on 28 November 2026.
+
 ## Week 9 dashboard load check
 
 The owner's [Grafana screenshot](grafana-load.png) shows the UP target,
 application version, request-rate increase and decrease, zero server errors,
 and data in both latency panels. The error-ratio axis was corrected after
 this screenshot, as documented in [MONITORING.md](../../MONITORING.md).
+
+During the final acceptance recheck on 28 November 2026, the owner restarted
+the Compose monitoring services and confirmed visible traffic and zero server
+errors in the live dashboard. This recheck is an owner report; no new
+screenshot was supplied.
 
 ## Week 9 alert validation
 

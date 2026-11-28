@@ -1,0 +1,24 @@
+Kubernetes final acceptance recheck
+Date: 28 November 2026
+Source: owner-provided PowerShell output; not independently executed by Codex.
+Terminal output normalized to plain text.
+
+Commands:
+kubectl --context kind-gradebook -n gradebook rollout status deployment/gradebook --timeout=180s
+kubectl --context kind-gradebook -n gradebook get pods -o wide
+Invoke-RestMethod http://127.0.0.1:30080/health
+Invoke-RestMethod http://127.0.0.1:30080/ready
+
+deployment "gradebook" successfully rolled out
+NAME                       READY STATUS  RESTARTS AGE   IP         NODE              NOMINATED NODE READINESS GATES
+gradebook-55dc7dbbcd-jj2lr   1/1   Running 0        5h27m 10.244.1.5 gradebook-worker2 <none>         <none>
+gradebook-55dc7dbbcd-kprnw   1/1   Running 0        5h26m 10.244.2.7 gradebook-worker  <none>         <none>
+gradebook-55dc7dbbcd-zmhwm   1/1   Running 0        5h27m 10.244.1.4 gradebook-worker2 <none>         <none>
+
+status version
+------ -------
+ok     k8s-v1
+ready
+
+Result: three ready Pods across both workers, zero restarts, successful rollout,
+health status ok with version k8s-v1, and readiness ready.
