@@ -3,13 +3,15 @@
 from time import perf_counter
 
 from flask import Flask, g, request
-from prometheus_client import CollectorRegistry, Counter, Histogram
+from prometheus_client import CollectorRegistry, Counter, Histogram, Info
 
 
 def register_metrics(app: Flask) -> None:
     """Count responses and observe duration without recording raw request URLs."""
     registry = CollectorRegistry()
     app.extensions["metrics_registry"] = registry
+    version = Info("gradebook_build", "Gradebook application version.", registry=registry)
+    version.info({"version": app.config["APP_VERSION"]})
     labels = ("method", "path", "status")
     requests = Counter(
         "flask_http_request_total", "HTTP responses by route and status.", labels, registry=registry

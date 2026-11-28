@@ -15,6 +15,18 @@ def samples(response):
     ]
 
 
+def test_metrics_expose_the_configured_app_version():
+    app = create_app(config={"APP_VERSION": "monitoring-test"})
+    measurements = samples(app.test_client().get("/metrics"))
+
+    assert any(
+        item.name == "gradebook_build_info"
+        and item.labels == {"version": "monitoring-test"}
+        and item.value == 1
+        for item in measurements
+    )
+
+
 def test_default_storage_is_ready_and_shared_within_app():
     app = create_app()
     repository = app.extensions["repository"]

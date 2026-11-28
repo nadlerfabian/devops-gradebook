@@ -60,3 +60,19 @@ exit code 0 during the owner's rollout check.
 
 The [rollback excerpt](k8s-rollback.txt) records restoration of `k8s-v1`,
 three healthy replicas, and reapplication of the base manifests.
+
+## Week 9 dashboard load check
+
+The owner's [Grafana screenshot](grafana-load.png) shows the UP target,
+application version, request-rate increase and decrease, zero server errors,
+and data in both latency panels. The error-ratio axis was corrected after
+this screenshot, as documented in [MONITORING.md](../../MONITORING.md).
+
+## Week 9 alert validation
+
+The owner ran `promtool check rules /etc/prometheus/alert.rules.yml`, which
+reported `SUCCESS: 4 rules found`. The supplied
+[alert screenshot](alert-firing.png) shows GradebookDown in Firing state
+for `web:8000`, with severity critical. The other three rules are inactive.
+The owner confirmed recovery after starting web again, with readiness passing,
+the target UP, and GradebookDown returning to Inactive.
